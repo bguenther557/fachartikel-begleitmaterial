@@ -1,0 +1,672 @@
+{
+  "schema_version": "1.0.0",
+  "profile": "conditional_discrete_bn",
+  "model_id": "f47-netz",
+  "title": "F47 · Wiederanlauf nach einem Übungsbefund",
+  "language": "de",
+  "scope": {
+    "scenario_id": "F47-IAM-011",
+    "organization": "Fiktiver Fertigungsbetrieb FERT-47 mit 47 Mitarbeitenden; kein reales Betriebsprofil.",
+    "boundary_conditions": "Datensicherungen und benötigte Konfigurationen gelten als verfügbar. Zum Wiederanlauf gehört auch, dass eine Person mit Freigaberecht erreichbar ist. Ausgangspunkt sind vorhandener Zugriffsschutz, Wiederherstellungstests, externe Vorfallsreaktion und Versicherung. O0 umfasst die übliche Mängelbehebung und Nachprüfung im Bestand, nicht die zusätzlichen regelmäßigen Tests von O2. Ein bestimmter Reparaturerfolg ist nicht vorausgesetzt.",
+    "horizon_years": 3,
+    "horizon_start": "Zeitpunkt der Optionsentscheidung nach der Notfallübung.",
+    "target": {
+      "L": "ja"
+    },
+    "parameter_status": "Sämtliche Wahrscheinlichkeiten sind illustrative Lehrwerte, keine Messwerte oder kalibrierte Betriebsprognose.",
+    "frequency_origin": "Ohne O1: 0,26 bzw. 0,55 sind gerundete Werte aus der Vorrechnung 1−exp(−λ) für mindestens ein Ereignis. Mit O1: 0,21 bzw. 0,46 sind neue Lehrannahmen. Die Rechnung verwendet die vier angegebenen Dezimalzahlen unverändert; kein Poisson-Rechenmodul.",
+    "use_limits": "Illustration von Diagnose, Vorschau und Schwellenvergleich unter gesetzten Annahmen; keine identifizierte Kausalschätzung, Freigabe, Versicherungs- oder Investitionsempfehlung. FAIR-Vergleich (einschließlich Verlusthöhe und Versicherungsleistung) separat; kein Euro-Verlustknoten und keine Risikowirkung der höheren Versicherungssumme auf L."
+  },
+  "semantics": {
+    "mode": "predictive_scenario",
+    "setting_nodes": [
+      "A",
+      "C"
+    ],
+    "joint": "P(Z,B,W,E,L | A,C) = P(Z) × P(B|Z) × P(W|Z,A) × P(E|C,A) × P(L|E,W).",
+    "parent_source": "Die gerichteten Kanten sind genau die Einträge in nodes.<Kind>.parents.",
+    "table_encoding": "cpd enthält pro Elternbelegung genau eine Zeile. given ordnet Eltern-ID einen Zustand zu, p ordnet jedem Kindzustand eine Wahrscheinlichkeit zu. Leeres given kennzeichnet den Prior. Gesetzte Knoten haben keine CPD.",
+    "inference": "A und C auf je einen Zustand setzen. Alle Belegungen der übrigen Knoten mit dem Produkt ihrer CPD-Einträge gewichten. Bei Befunden nur passende Belegungen aufsummieren und Zielmasse durch Befundmasse teilen; ohne Befund vollständig marginalisieren. Bei Befundmasse null ist das Ergebnis undefiniert.",
+    "independence": "Bei festem A und C ist E unabhängig von Z, B und W. Bei gegebenem Z beeinflusst der Übungsbefund W nicht zusätzlich. Bei gegebenem E und W haben Z, B, A und C keinen zusätzlichen direkten Einfluss auf L."
+  },
+  "nodes": {
+    "Z": {
+      "label": "Wiederanlauf heute",
+      "kind": "chance",
+      "definition": "Heutiger, unbekannter Zustand vor Befund und Optionswahl. Tragfähig heißt, dass die vereinbarte Kette von Wiederherstellung über Anmeldung bis zur Auftragsfreigabe funktioniert; schwach heißt, dass mindestens ein notwendiger Schritt nicht verlässlich verfügbar ist.",
+      "observation": "latent; B liefert einen unvollkommenen Hinweis",
+      "states": [
+        "schwach",
+        "tragfaehig"
+      ],
+      "state_labels": {
+        "schwach": "schwach",
+        "tragfaehig": "tragfähig"
+      },
+      "parents": [],
+      "cpd": [
+        {
+          "given": {},
+          "p": {
+            "schwach": 0.2,
+            "tragfaehig": 0.8
+          }
+        }
+      ]
+    },
+    "B": {
+      "label": "Notfallübung",
+      "kind": "chance",
+      "definition": "Ergebnis einer bereits durchgeführten Übung zum heutigen Wiederanlauf; keine Prüfung des später gewählten Pakets. Bestanden: betriebsfähige Auftragsfreigabe innerhalb des vereinbarten Übungsfensters belegt; sonst verfehlt.",
+      "observation": "als Befund vor der Optionswahl beobachtbar",
+      "states": [
+        "verfehlt",
+        "bestanden"
+      ],
+      "state_labels": {
+        "verfehlt": "verfehlt",
+        "bestanden": "bestanden"
+      },
+      "parents": [
+        "Z"
+      ],
+      "cpd": [
+        {
+          "given": {
+            "Z": "schwach"
+          },
+          "p": {
+            "verfehlt": 0.8,
+            "bestanden": 0.2
+          }
+        },
+        {
+          "given": {
+            "Z": "tragfaehig"
+          },
+          "p": {
+            "verfehlt": 0.1,
+            "bestanden": 0.9
+          }
+        }
+      ]
+    },
+    "A": {
+      "label": "Schutzoption",
+      "kind": "setting",
+      "definition": "Genau eines der sechs Pakete wird für die Vorschau fest eingestellt; O0 ist der bestehende Betrieb. Kein zufälliger Prior und keine aus Beobachtungsdaten identifizierte Wirkung.",
+      "observation": "vom Nutzer gesetzt",
+      "states": [
+        "O0",
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "state_labels": {
+        "O0": "Bestand",
+        "O1": "Zugriffsschutz",
+        "O2": "Wiederanlaufvorsorge",
+        "O3": "Höhere Versicherungssummen",
+        "O4": "Zugriffsschutz und Wiederanlaufvorsorge",
+        "O5": "Zugriffsschutz, Wiederanlaufvorsorge und höhere Versicherungssummen"
+      },
+      "parents": []
+    },
+    "W": {
+      "label": "Wiederanlauf im Ernstfall",
+      "kind": "chance",
+      "definition": "Zustand des Wiederanlaufpfads bei der ersten relevanten Störung im Betrachtungszeitraum. Bei E=nein ist W eine hypothetische Bereitschaft, kein beobachteter Ernstfall.",
+      "observation": "zur Vorschau latent; bei E=nein nicht realisiert",
+      "states": [
+        "schwach",
+        "tragfaehig"
+      ],
+      "state_labels": {
+        "schwach": "schwach",
+        "tragfaehig": "tragfähig"
+      },
+      "parents": [
+        "Z",
+        "A"
+      ],
+      "cpd": [
+        {
+          "given": {
+            "Z": "schwach",
+            "A": "O0"
+          },
+          "p": {
+            "schwach": 0.75,
+            "tragfaehig": 0.25
+          }
+        },
+        {
+          "given": {
+            "Z": "schwach",
+            "A": "O1"
+          },
+          "p": {
+            "schwach": 0.75,
+            "tragfaehig": 0.25
+          }
+        },
+        {
+          "given": {
+            "Z": "schwach",
+            "A": "O2"
+          },
+          "p": {
+            "schwach": 0.25,
+            "tragfaehig": 0.75
+          }
+        },
+        {
+          "given": {
+            "Z": "schwach",
+            "A": "O3"
+          },
+          "p": {
+            "schwach": 0.75,
+            "tragfaehig": 0.25
+          }
+        },
+        {
+          "given": {
+            "Z": "schwach",
+            "A": "O4"
+          },
+          "p": {
+            "schwach": 0.25,
+            "tragfaehig": 0.75
+          }
+        },
+        {
+          "given": {
+            "Z": "schwach",
+            "A": "O5"
+          },
+          "p": {
+            "schwach": 0.25,
+            "tragfaehig": 0.75
+          }
+        },
+        {
+          "given": {
+            "Z": "tragfaehig",
+            "A": "O0"
+          },
+          "p": {
+            "schwach": 0.1,
+            "tragfaehig": 0.9
+          }
+        },
+        {
+          "given": {
+            "Z": "tragfaehig",
+            "A": "O1"
+          },
+          "p": {
+            "schwach": 0.1,
+            "tragfaehig": 0.9
+          }
+        },
+        {
+          "given": {
+            "Z": "tragfaehig",
+            "A": "O2"
+          },
+          "p": {
+            "schwach": 0.05,
+            "tragfaehig": 0.95
+          }
+        },
+        {
+          "given": {
+            "Z": "tragfaehig",
+            "A": "O3"
+          },
+          "p": {
+            "schwach": 0.1,
+            "tragfaehig": 0.9
+          }
+        },
+        {
+          "given": {
+            "Z": "tragfaehig",
+            "A": "O4"
+          },
+          "p": {
+            "schwach": 0.05,
+            "tragfaehig": 0.95
+          }
+        },
+        {
+          "given": {
+            "Z": "tragfaehig",
+            "A": "O5"
+          },
+          "p": {
+            "schwach": 0.05,
+            "tragfaehig": 0.95
+          }
+        }
+      ]
+    },
+    "C": {
+      "label": "Häufigkeitsfall",
+      "kind": "setting",
+      "definition": "Haupt- oder Stressfall als fest eingestellte Häufigkeitsbedingung. Fälle getrennt auswerten, nicht gewichten oder mitteln.",
+      "observation": "vom Nutzer gesetzt",
+      "states": [
+        "haupt",
+        "stress"
+      ],
+      "state_labels": {
+        "haupt": "Hauptfall",
+        "stress": "Stressfall"
+      },
+      "parents": []
+    },
+    "E": {
+      "label": "Störung in drei Jahren",
+      "kind": "chance",
+      "definition": "Mindestens eine Störung im Ransomware-Szenario F47-IAM-011 (Ausfall der Anmeldung und der betrieblichen Auftragssoftware) beginnt in den drei Jahren nach der Entscheidung. Nur das erste solche Ereignis geht in L ein.",
+      "observation": "im Rückblick nach Ende des Horizonts vollständig beobachtbar",
+      "states": [
+        "ja",
+        "nein"
+      ],
+      "state_labels": {
+        "ja": "ja",
+        "nein": "nein"
+      },
+      "parents": [
+        "C",
+        "A"
+      ],
+      "cpd": [
+        {
+          "given": {
+            "C": "haupt",
+            "A": "O0"
+          },
+          "p": {
+            "ja": 0.26,
+            "nein": 0.74
+          }
+        },
+        {
+          "given": {
+            "C": "haupt",
+            "A": "O1"
+          },
+          "p": {
+            "ja": 0.21,
+            "nein": 0.79
+          }
+        },
+        {
+          "given": {
+            "C": "haupt",
+            "A": "O2"
+          },
+          "p": {
+            "ja": 0.26,
+            "nein": 0.74
+          }
+        },
+        {
+          "given": {
+            "C": "haupt",
+            "A": "O3"
+          },
+          "p": {
+            "ja": 0.26,
+            "nein": 0.74
+          }
+        },
+        {
+          "given": {
+            "C": "haupt",
+            "A": "O4"
+          },
+          "p": {
+            "ja": 0.21,
+            "nein": 0.79
+          }
+        },
+        {
+          "given": {
+            "C": "haupt",
+            "A": "O5"
+          },
+          "p": {
+            "ja": 0.21,
+            "nein": 0.79
+          }
+        },
+        {
+          "given": {
+            "C": "stress",
+            "A": "O0"
+          },
+          "p": {
+            "ja": 0.55,
+            "nein": 0.45
+          }
+        },
+        {
+          "given": {
+            "C": "stress",
+            "A": "O1"
+          },
+          "p": {
+            "ja": 0.46,
+            "nein": 0.54
+          }
+        },
+        {
+          "given": {
+            "C": "stress",
+            "A": "O2"
+          },
+          "p": {
+            "ja": 0.55,
+            "nein": 0.45
+          }
+        },
+        {
+          "given": {
+            "C": "stress",
+            "A": "O3"
+          },
+          "p": {
+            "ja": 0.55,
+            "nein": 0.45
+          }
+        },
+        {
+          "given": {
+            "C": "stress",
+            "A": "O4"
+          },
+          "p": {
+            "ja": 0.46,
+            "nein": 0.54
+          }
+        },
+        {
+          "given": {
+            "C": "stress",
+            "A": "O5"
+          },
+          "p": {
+            "ja": 0.46,
+            "nein": 0.54
+          }
+        }
+      ]
+    },
+    "L": {
+      "label": "Erster Ausfall über 24 h",
+      "kind": "chance",
+      "definition": "Die erste relevante Störung beginnt innerhalb der drei Jahre; vom Ausfallalarm bis zur betriebsfähigen Auftragsfreigabe vergehen strikt mehr als 24 Stunden. Ohne Störung ist L=nein, auch wenn W=schwach. Ein langer Ausfall erst bei einer späteren Störung zählt nicht.",
+      "observation": "nach Dauerbestätigung bzw. am Ende des Horizonts beobachtbar",
+      "states": [
+        "ja",
+        "nein"
+      ],
+      "state_labels": {
+        "ja": "ja",
+        "nein": "nein"
+      },
+      "parents": [
+        "E",
+        "W"
+      ],
+      "cpd": [
+        {
+          "given": {
+            "E": "ja",
+            "W": "schwach"
+          },
+          "p": {
+            "ja": 0.8,
+            "nein": 0.2
+          }
+        },
+        {
+          "given": {
+            "E": "ja",
+            "W": "tragfaehig"
+          },
+          "p": {
+            "ja": 0.1,
+            "nein": 0.9
+          }
+        },
+        {
+          "given": {
+            "E": "nein",
+            "W": "schwach"
+          },
+          "p": {
+            "ja": 0.0,
+            "nein": 1.0
+          }
+        },
+        {
+          "given": {
+            "E": "nein",
+            "W": "tragfaehig"
+          },
+          "p": {
+            "ja": 0.0,
+            "nein": 1.0
+          }
+        }
+      ]
+    }
+  },
+  "options": {
+    "O0": {
+      "label": "Bestand",
+      "components": {
+        "O1": false,
+        "O2": false,
+        "versicherung_plus": false
+      },
+      "incremental_cost_eur": 0.0,
+      "incremental_cost_eur_cent": 0
+    },
+    "O1": {
+      "label": "Zugriffsschutz",
+      "components": {
+        "O1": true,
+        "O2": false,
+        "versicherung_plus": false
+      },
+      "incremental_cost_eur": 48276.45,
+      "incremental_cost_eur_cent": 4827645
+    },
+    "O2": {
+      "label": "Wiederanlaufvorsorge",
+      "components": {
+        "O1": false,
+        "O2": true,
+        "versicherung_plus": false
+      },
+      "incremental_cost_eur": 16930.0,
+      "incremental_cost_eur_cent": 1693000
+    },
+    "O3": {
+      "label": "Höhere Versicherungssummen",
+      "components": {
+        "O1": false,
+        "O2": false,
+        "versicherung_plus": true
+      },
+      "incremental_cost_eur": 3000.01,
+      "incremental_cost_eur_cent": 300001
+    },
+    "O4": {
+      "label": "Zugriffsschutz und Wiederanlaufvorsorge",
+      "components": {
+        "O1": true,
+        "O2": true,
+        "versicherung_plus": false
+      },
+      "incremental_cost_eur": 64886.45,
+      "incremental_cost_eur_cent": 6488645
+    },
+    "O5": {
+      "label": "Zugriffsschutz, Wiederanlaufvorsorge und höhere Versicherungssummen",
+      "components": {
+        "O1": true,
+        "O2": true,
+        "versicherung_plus": true
+      },
+      "incremental_cost_eur": 67886.46,
+      "incremental_cost_eur_cent": 6788646
+    }
+  },
+  "decision_rule": {
+    "kind": "illustrative_minimum_cost_subject_to_risk_limit",
+    "currency": "EUR",
+    "cost_basis": "Vorgegebene wirtschaftliche Zusatzkosten gegenüber O0 über drei Jahre (nicht die Gesamtkosten), identisch in beiden Häufigkeitsfällen.",
+    "target": {
+      "L": "ja"
+    },
+    "maximum_probability": 0.08,
+    "comparison": "<=",
+    "compare_settings_separately": "C",
+    "vary_setting": "A",
+    "primary_evidence": {
+      "B": "verfehlt"
+    },
+    "control_evidence": {},
+    "selection": "Exakte Zielwahrscheinlichkeit mit der Schwelle vergleichen; unter den zulässigen Optionen die niedrigsten Zusatzkosten wählen. Gleich günstige Optionen vollständig nennen; bei leerer Menge keine Option ausweisen. E für diese Dreijahresfrage marginalisieren, nicht als beobachtet setzen."
+  },
+  "example_queries": [
+    {
+      "id": "basisrate",
+      "target": {
+        "Z": "schwach"
+      },
+      "evidence": {},
+      "settings": {
+        "A": "O0",
+        "C": "haupt"
+      }
+    },
+    {
+      "id": "vorwaerts",
+      "target": {
+        "B": "verfehlt"
+      },
+      "evidence": {
+        "Z": "schwach"
+      },
+      "settings": {
+        "A": "O0",
+        "C": "haupt"
+      }
+    },
+    {
+      "id": "diagnose",
+      "target": {
+        "Z": "schwach"
+      },
+      "evidence": {
+        "B": "verfehlt"
+      },
+      "settings": {
+        "A": "O0",
+        "C": "haupt"
+      }
+    },
+    {
+      "id": "dauer_bei_stoerung_ohne_o2",
+      "target": {
+        "L": "ja"
+      },
+      "evidence": {
+        "B": "verfehlt",
+        "E": "ja"
+      },
+      "settings": {
+        "A": "O0",
+        "C": "haupt"
+      }
+    },
+    {
+      "id": "dauer_bei_stoerung_mit_o2",
+      "target": {
+        "L": "ja"
+      },
+      "evidence": {
+        "B": "verfehlt",
+        "E": "ja"
+      },
+      "settings": {
+        "A": "O2",
+        "C": "haupt"
+      }
+    }
+  ],
+  "figure_views": [
+    {
+      "file": "abb-1.svg",
+      "nodes": [
+        "Z",
+        "B"
+      ],
+      "evidence": {},
+      "note": "Zustand und Signal"
+    },
+    {
+      "file": "abb-2.svg",
+      "nodes": [
+        "Z",
+        "B"
+      ],
+      "evidence": {
+        "B": "verfehlt"
+      },
+      "note": "Prior, bedingte Häufigkeit und Rückschluss"
+    },
+    {
+      "file": "abb-3.svg",
+      "nodes": [
+        "Z",
+        "B",
+        "A",
+        "W",
+        "L"
+      ],
+      "evidence": {
+        "B": "verfehlt",
+        "E": "ja"
+      },
+      "note": "Bedingt auf eine Störung; E und C werden nur in der Zeichnung ausgeblendet."
+    },
+    {
+      "file": "abb-4.svg",
+      "nodes": [
+        "Z",
+        "B",
+        "A",
+        "W",
+        "C",
+        "E",
+        "L"
+      ],
+      "evidence": {
+        "B": "verfehlt"
+      },
+      "note": "Dreijahresziel mit E marginalisiert; Haupt-/Stressfall getrennt."
+    }
+  ]
+}

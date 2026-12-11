@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "F47 – statisches diskretes Fallnetz mit gesetzten Knoten",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile", "model_id", "title", "language", "scope", "semantics", "nodes", "options", "decision_rule", "example_queries", "figure_views"],
+  "properties": {
+    "schema_version": {"const":"1.0.0"}, "profile": {"const":"conditional_discrete_bn"},
+    "model_id": {"const":"f47-netz"}, "title": {"type":"string"}, "language": {"const":"de"},
+    "scope": {"type":"object"},
+    "semantics": {"type":"object", "required":["mode", "setting_nodes", "joint"], "properties": {"mode":{"const":"predictive_scenario"}, "setting_nodes":{"const":["A","C"]}, "joint":{"type":"string"}}},
+    "nodes": {"type":"object", "required":["Z","B","A","W","C","E","L"], "maxProperties":7,
+      "properties": {"A":{"$ref":"#/$defs/setting"}, "C":{"$ref":"#/$defs/setting"}},
+      "additionalProperties":{"$ref":"#/$defs/chance"}},
+    "options": {"type":"object", "required":["O0","O1","O2","O3","O4","O5"], "maxProperties":6, "additionalProperties":{"$ref":"#/$defs/option"}},
+    "decision_rule": {"type":"object", "required":["target","maximum_probability","comparison","primary_evidence","control_evidence"], "properties":{"target":{"$ref":"#/$defs/assignment"},"maximum_probability":{"$ref":"#/$defs/probability"},"comparison":{"const":"<="},"primary_evidence":{"$ref":"#/$defs/assignment"},"control_evidence":{"$ref":"#/$defs/assignment"}}},
+    "example_queries": {"type":"array","minItems":1,"items":{"type":"object","required":["id","target","settings","evidence"],"properties":{"id":{"type":"string"},"target":{"$ref":"#/$defs/assignment"},"settings":{"$ref":"#/$defs/assignment"},"evidence":{"$ref":"#/$defs/assignment"}}}},
+    "figure_views": {"type":"array","minItems":4,"maxItems":4,"items":{"type":"object","required":["file","nodes","evidence","note"],"properties":{"file":{"type":"string","pattern":"^abb-[1-4]\\.svg$"},"nodes":{"type":"array","uniqueItems":true,"items":{"enum":["Z","B","A","W","C","E","L"]}},"evidence":{"$ref":"#/$defs/assignment"},"note":{"type":"string"}}}}
+  },
+  "$defs": {
+    "probability": {"type":"number","minimum":0,"maximum":1},
+    "assignment": {"type":"object","additionalProperties":{"type":"string","minLength":1}},
+    "cpd": {"type":"array","minItems":1,"items":{"type":"object","required":["given","p"],"additionalProperties":false,"properties":{"given":{"$ref":"#/$defs/assignment"},"p":{"type":"object","minProperties":2,"additionalProperties":{"$ref":"#/$defs/probability"}}}}},
+    "node": {"type":"object","required":["label","kind","definition","observation","states","state_labels","parents"],"additionalProperties":false,
+      "properties":{"label":{"type":"string"},"kind":{"enum":["setting","chance"]},"definition":{"type":"string"},"observation":{"type":"string"},"states":{"type":"array","minItems":2,"uniqueItems":true,"items":{"type":"string"}},"state_labels":{"$ref":"#/$defs/assignment"},"parents":{"type":"array","uniqueItems":true,"items":{"enum":["Z","B","A","W","C","E","L"]}},"cpd":{"$ref":"#/$defs/cpd"}}},
+    "setting": {"allOf":[{"$ref":"#/$defs/node"},{"properties":{"kind":{"const":"setting"},"parents":{"maxItems":0}},"not":{"required":["cpd"]}}]},
+    "chance": {"allOf":[{"$ref":"#/$defs/node"},{"properties":{"kind":{"const":"chance"}},"required":["cpd"]}]},
+    "option": {"type":"object","required":["label","components","incremental_cost_eur","incremental_cost_eur_cent"],"additionalProperties":false,"properties":{"label":{"type":"string"},"components":{"type":"object","required":["O1","O2","versicherung_plus"],"additionalProperties":{"type":"boolean"}},"incremental_cost_eur":{"type":"number","minimum":0},"incremental_cost_eur_cent":{"type":"integer","minimum":0}}}
+  }
+}

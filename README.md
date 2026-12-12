@@ -1,11 +1,9 @@
 # Begleitmaterial zu Fachartikeln
 
-Hier finden Sie die Rechenbeispiele und Ergebnistabellen zu den einzelnen Beiträgen. Wählen Sie den Titel und die im Beitrag angegebene Version. Bei Änderungen der Rechnung kommt eine neue Version hinzu. Ältere Fassungen bleiben unter ihrer bisherigen Adresse erreichbar.
+Dieses Repository ergänzt die Fachartikel um Rechenmodelle, Modellannahmen, Skripte und Ergebnistabellen. Damit können Sie nachvollziehen, wie die im Artikel gezeigten Ergebnisse zustande kommen, und ausgewählte Berechnungen selbst wiederholen.
 
-## Wann sind wir sicher genug? Wie Bayes-Netze bei der Wahl von Schutzmaßnahmen helfen
+Der jeweilige Fachartikel erläutert die Fragestellung und ordnet die Ergebnisse ein. Die Begleitmaterialien dokumentieren den Rechenweg; sie ersetzen den Artikel nicht. Die Dateien sind nach Beitrag und Version geordnet. Verwenden Sie für Vergleiche die im Artikel genannte Version.
 
-**Version 1 · Wiederanlauf nach einem Cyberangriff**
+## Gewährleistung und Haftung
 
-Was sagt eine verfehlte Notfallübung darüber aus, ob die Schicht beim nächsten Ausfall länger als einen Tag keine Aufträge freigeben kann? Das Beispiel zeigt, wie sich die Einschätzung für sechs Schutzoptionen ändert. Die Tabellen lassen sich direkt im Browser lesen. Wer selbst rechnen möchte, findet dort auch das Modell und ein Python-Skript.
-
-<https://github.com/bguenther557/fachartikel-begleitmaterial/tree/main/wiederanlauf/v1>
+Die Materialien dienen der Veranschaulichung und sind nicht als alleinige Grundlage für Entscheidungen in konkreten Anwendungsfällen gedacht. Soweit gesetzlich zulässig, wird keine Gewähr für Richtigkeit, Vollständigkeit, Aktualität oder Eignung für einen bestimmten Zweck übernommen. Die Haftung für Schäden aus der Nutzung der Materialien ist ausgeschlossen, soweit gesetzlich zulässig. Unberührt bleibt insbesondere die Haftung für Vorsatz und grobe Fahrlässigkeit sowie für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit.
